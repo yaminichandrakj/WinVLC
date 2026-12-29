@@ -153,12 +153,23 @@ public sealed class UpdateService
 
     private static bool OtherWindows() => Process.GetProcessesByName("WinVLC").Length > 1;
 
-    public void Restart() { _restart = true; App.Window.Close(); }
+    public void Restart()
+    {
+        if (_app is not null && OtherWindows()) { App.Window.ShowOsd("Close your other WinVLC windows first"); return; }
+        _restart = true;
+        App.Window.Close();
+    }
 
-    /// <summary>Last step of closing. Another open window would be closed by the installer, so then it waits for next time.</summary>
+    /// <summary>Last step of closing. Another open window would be closed by the installer, so the last window to close installs what is waiting.</summary>
     public void Finish()
     {
-        if (_app is not null && _manager is not null && !OtherWindows()) _manager.WaitExitThenApplyUpdates(_app, silent: true, restart: _restart);
-        else if (_restart) Process.Start(Environment.ProcessPath!);
+        if (!OtherWindows())
+            try
+            {
+                _manager ??= new UpdateManager(new GithubSource(Home, null, false));
+                if (_manager.IsInstalled && (_app ?? _manager.UpdatePendingRestart) is { } ready) { _manager.WaitExitThenApplyUpdates(ready, silent: true, restart: _restart); return; }
+            }
+            catch (Exception e) { Log(e); }
+        if (_restart) Process.Start(Environment.ProcessPath!);
     }
 }

@@ -22,7 +22,7 @@
     <SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
     <ApplicationIcon>Assets\WinVLC.ico</ApplicationIcon>
     <Description>An unofficial Windows 11 reskin of VLC media player</Description>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Authors>Yaminichandra K J</Authors>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <Product>WinVLC</Product>
