@@ -1,0 +1,26 @@
+{
+  "name": "WinVLC",
+  "tagline": "VLC media player with a Windows 11 look",
+  "about": [
+    "WinVLC plays everything VLC plays, using VLC's own engine, in an app made for Windows 11. Video fills the window and the controls fade away when you don't need them.",
+    "It's an unofficial project and isn't connected to VideoLAN, the people behind VLC. It's free, with no ads and no account."
+  ],
+  "features": [
+    ["Plays almost anything", "The same formats as VLC 3.0, with about the same processor use."],
+    ["Continue where you left off", "Long films and episodes carry on from the same place."],
+    ["Your library", "Videos and music from the folders you choose, with search, playlists and a play queue."],
+    ["Subtitles and audio tracks", "Switch them in one click, add your own file and fix the timing."],
+    ["VLC's tools, easier to find", "Equalizer, picture effects, bookmarks, recording, snapshots and converting."],
+    ["VLC's keyboard shortcuts", "The ones you know still work, and you can change any of them."],
+    ["Cast to your TV", "Finds Chromecast devices on every network your PC is on."],
+    ["Stays up to date", "Gets new versions by itself, and security fixes for the engine straight from VideoLAN."]
+  ],
+  "setup": [
+    "Download the installer and run it. If Windows shows a warning, choose More info, then Run anyway.",
+    "Open WinVLC. It shows what's in your Videos and Music folders, and you can add others in Settings.",
+    "To open a file with it, right-click the file and choose Open with, then WinVLC.",
+    "To make it your usual player, open Windows Settings, then Apps, Default apps, WinVLC."
+  ],
+  "icon": "src/WinVLC.App/Assets/WinVLC.png",
+  "screenshots": ["docs/images/home.png", "docs/images/player.png", "docs/images/settings.png"]
+}

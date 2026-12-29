@@ -1,0 +1,28 @@
+<Page x:Class="WinVLC.Pages.SettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:p="using:WinVLC.Pages">
+  <Grid Padding="32,24,32,0" RowSpacing="12">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <Grid><TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}"/><TextBox x:Name="Filter" HorizontalAlignment="Right" Width="320" PlaceholderText="Search all settings" TextChanged="OnFilter"/></Grid>
+    <InfoBar x:Name="RestartBar" Grid.Row="1" Severity="Informational" Message="Restart WinVLC to use the changed options." IsClosable="False"><InfoBar.ActionButton><Button Content="Restart now" Click="OnRestart"/></InfoBar.ActionButton></InfoBar>
+    <SelectorBar x:Name="Tabs" Grid.Row="2" SelectionChanged="OnTab"><SelectorBarItem Text="General" IsSelected="True"/><SelectorBarItem Text="Playback and engine"/><SelectorBarItem Text="Keyboard shortcuts"/></SelectorBar>
+    <ScrollViewer x:Name="General" Grid.Row="3"><StackPanel Spacing="16" Padding="0,8,16,32" MaxWidth="900" HorizontalAlignment="Left">
+      <ComboBox x:Name="Theme" Header="Theme" Width="240" SelectionChanged="OnTheme"><x:String>System</x:String><x:String>Light</x:String><x:String>Dark</x:String></ComboBox>
+      <ToggleSwitch x:Name="ResumeSwitch" Header="Continue where I left off" Toggled="OnResume"/>
+      <ToggleSwitch x:Name="PauseSwitch" Header="Pause when the window is minimized" Toggled="OnPause"/>
+      <ToggleSwitch x:Name="FinishSwitch" Header="Close WinVLC when the queue finishes" Toggled="OnFinish"/>
+      <Button Content="Clear watch history" Click="OnClear"/>
+      <TextBlock Text="Library folders" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+      <ListView x:Name="Folders" SelectionMode="Single"/>
+      <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Add folder" Click="OnAddFolder"/><Button Content="Remove selected" Click="OnRemoveFolder"/></StackPanel>
+      <TextBlock Text="Updates" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+      <TextBlock x:Name="Versions"/>
+      <ToggleSwitch x:Name="UpdateSwitch" Header="Keep WinVLC and its VLC engine up to date" Toggled="OnAutoUpdate"/>
+      <TextBlock TextWrapping="Wrap" Text="Checks once a day. New versions of WinVLC come from GitHub, and security fixes for the engine come straight from VideoLAN." Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+      <StackPanel Orientation="Horizontal" Spacing="12"><Button x:Name="UpdateButton" Content="Check for updates" Click="OnUpdate"/><TextBlock x:Name="UpdateStatus" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/></StackPanel>
+      <TextBlock Text="Classic VLC" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+      <TextBlock TextWrapping="Wrap" Text="A few VLC tools can't run inside another app. This opens your installed VLC for those." Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+      <Button Content="Open VLC" Click="OnVlc"/>
+      <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="WinVLC is an unofficial reskin. Playback is by VLC, made by VideoLAN and licensed under the GPL and LGPL. Not affiliated with VideoLAN."/>
+    </StackPanel></ScrollViewer>
+    <ListView x:Name="Rows" Grid.Row="3" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnRow"><ListView.ItemTemplate><DataTemplate x:DataType="p:SettingRow"><Grid Padding="0,10" ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{x:Bind Label}" TextTrimming="CharacterEllipsis"/><TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/></StackPanel><TextBlock Grid.Column="1" Text="{x:Bind Value}" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis"/></Grid></DataTemplate></ListView.ItemTemplate></ListView>
+  </Grid>
+</Page>

@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- This folder's path is very long; WINVLC_ARTIFACTS moves build output somewhere short. -->
+    <ArtifactsPath Condition="'$(WINVLC_ARTIFACTS)' != ''">$(WINVLC_ARTIFACTS)</ArtifactsPath>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,24 @@
+<Project>
+  <!-- The NuGet engine is the same build as VLC 3.0.24 but omits 39 modules (x264, x265, DVD, capture...).
+       They are copied from the installed VLC, which is only read. Window and remote-control modules stay out. -->
+  <PropertyGroup><VlcDir Condition="'$(VlcDir)' == ''">$(ProgramW6432)\VideoLAN\VLC</VlcDir></PropertyGroup>
+  <Target Name="CompleteEngine" AfterTargets="Build" Condition="Exists('$(VlcDir)\vlc-cache-gen.exe')">
+    <PropertyGroup><EngineDir>$(OutDir)libvlc\win-x64</EngineDir></PropertyGroup>
+    <ItemGroup>
+      <VlcModule Include="$(VlcDir)\plugins\**\*.dll" Exclude="$(VlcDir)\plugins\gui\**;$(VlcDir)\plugins\control\**" />
+      <VlcData Include="$(VlcDir)\lua\**;$(VlcDir)\hrtfs\**" Exclude="$(VlcDir)\lua\http\**;$(VlcDir)\lua\intf\**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(VlcModule)" DestinationFiles="@(VlcModule->'$(EngineDir)\plugins\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(VlcDir)\lua\%(VlcData.RecursiveDir)%(VlcData.Filename)%(VlcData.Extension)" DestinationFiles="$(EngineDir)\lua\%(VlcData.RecursiveDir)%(VlcData.Filename)%(VlcData.Extension)" SkipUnchangedFiles="true" Condition="Exists('$(VlcDir)\lua\%(VlcData.RecursiveDir)%(VlcData.Filename)%(VlcData.Extension)')" />
+    <Copy SourceFiles="$(VlcDir)\hrtfs\%(VlcData.RecursiveDir)%(VlcData.Filename)%(VlcData.Extension)" DestinationFiles="$(EngineDir)\hrtfs\%(VlcData.RecursiveDir)%(VlcData.Filename)%(VlcData.Extension)" SkipUnchangedFiles="true" Condition="Exists('$(VlcDir)\hrtfs\%(VlcData.RecursiveDir)%(VlcData.Filename)%(VlcData.Extension)')" />
+    <Exec Command="&quot;$(VlcDir)\vlc-cache-gen.exe&quot; &quot;$(EngineDir)\plugins&quot;" ContinueOnError="true" />
+  </Target>
+  <!-- Publishing an unpackaged WinUI app leaves out its compiled interface files and the completed engine. -->
+  <Target Name="CompletePublish" AfterTargets="Publish">
+    <ItemGroup><Extra Include="$(OutDir)**\*.xbf" /></ItemGroup>
+    <Copy SourceFiles="@(Extra)" DestinationFiles="@(Extra->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(OutDir)$(AssemblyName).pri" DestinationFolder="$(PublishDir)" Condition="Exists('$(OutDir)$(AssemblyName).pri')" />
+    <ItemGroup><Engine Include="$(OutDir)libvlc\win-x64\**" /></ItemGroup>
+    <Copy SourceFiles="@(Engine)" DestinationFiles="@(Engine->'$(PublishDir)libvlc\win-x64\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
