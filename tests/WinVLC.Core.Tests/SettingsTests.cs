@@ -20,6 +20,7 @@ public class SettingsTests
     {
         Assert.Equal(Command.Back300, ShortcutMap.Find("Left", true, false, true));
         Assert.Equal(Command.Snapshot, ShortcutMap.Find("S", false, true, false));
-        Assert.Null(ShortcutMap.Find("Left", false, false, false));
+        Assert.Equal(Command.Back5, ShortcutMap.Find("Left", false, false, false));
+        Assert.Equal(Command.Forward5, ShortcutMap.Find("Right", false, false, false));
     }
 }

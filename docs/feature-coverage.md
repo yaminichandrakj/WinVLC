@@ -35,7 +35,7 @@ files, equalizer panel, media information, snapshot, file recording, bookmarks, 
 light and dark mode, all six convert formats, HTTP streaming, and that the engine accepts all 1,339 options.
 
 - **Subtitles:** built-in tracks, a file next to the film, a file added by hand, and turning them off.
-- **Keyboard shortcuts:** every default one, with real key presses. Another program can claim keys such as
+- **Keyboard shortcuts:** every default one, with real key presses. Left and Right skip 5 seconds. Another program can claim keys such as
   Ctrl+Alt+Left for the whole PC, and then WinVLC never sees them. Change them in Settings.
 - **Casting:** finding a device, playing H.264 video, pausing and returning to the PC, using a simulated
   Chromecast. Not tried on a real TV, or with video that has to be converted first.

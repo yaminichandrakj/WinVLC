@@ -21,6 +21,7 @@ public sealed partial class MainWindow : Window
 {
     private static readonly string?[] Aspects = [null, "16:9", "4:3", "1:1", "16:10", "221:100", "235:100", "239:100", "5:4"];
     private static readonly string?[] Crops = [null, "16:10", "16:9", "4:3", "185:100", "221:100", "235:100", "239:100", "5:3", "5:4", "1:1"];
+    private bool _overControls;
     private readonly DispatcherTimer _hide = new() { Interval = TimeSpan.FromSeconds(2.5) };
     private readonly DispatcherTimer _osdTimer = new() { Interval = TimeSpan.FromSeconds(1.4) };
     private readonly DispatcherTimer _messageTimer = new() { Interval = TimeSpan.FromSeconds(10) };
@@ -41,7 +42,10 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         ApplyTheme();
         Controls.GotFocus += (_, e) => { if (e.OriginalSource is Control { FocusState: FocusState.Keyboard }) ShowChrome(true); };
-        _hide.Tick += (_, _) => { _hide.Stop(); if (Watching && App.Player.Player?.State is VLCState.Playing or VLCState.Paused && !Controls.IsBusy && !ToolsOpen) ShowChrome(false); };
+        // Controls must never vanish from under a resting pointer: the next click would do nothing.
+        Controls.PointerEntered += (_, _) => _overControls = true;
+        Controls.PointerExited += (_, _) => _overControls = false;
+        _hide.Tick += (_, _) => { if (_overControls) return; _hide.Stop(); if (Watching && App.Player.Player?.State is VLCState.Playing or VLCState.Paused && !Controls.IsBusy && !ToolsOpen) ShowChrome(false); };
         _osdTimer.Tick += (_, _) => { _osdTimer.Stop(); Osd.Visibility = Visibility.Collapsed; };
         App.Player.MediaChanged += OnMediaChanged;
         App.Player.StateChanged += () => { if (!App.Player.IsPlaying) ShowChrome(true); else RestartHide(); };
@@ -315,8 +319,16 @@ public sealed partial class MainWindow : Window
         if (ShortcutMap.Find(key, Down(VirtualKey.Control), Down(VirtualKey.Shift), Down(VirtualKey.Menu), App.Settings.Shortcuts) is not { } command) return;
         // In the library, Space must still press whatever button or tile has the focus.
         if (command == Command.PlayPause && !Watching && focus is Microsoft.UI.Xaml.Controls.Primitives.ButtonBase or Microsoft.UI.Xaml.Controls.Primitives.SelectorItem) return;
+        // The arrow keys skip while a film is showing; in the library and the side panel they still move around.
+        if (command is Command.Back5 or Command.Forward5 && key is "Left" or "Right" && !(Down(VirtualKey.Control) || Down(VirtualKey.Shift) || Down(VirtualKey.Menu)) && (!Watching || InTools(focus as DependencyObject))) return;
         e.Handled = true;
         Run(command);
+    }
+
+    private bool InTools(DependencyObject? at)
+    {
+        for (; at is not null; at = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(at)) if (at == _tools) return true;
+        return false;
     }
 
     private ToolPanel? _tools;
@@ -355,6 +367,8 @@ public sealed partial class MainWindow : Window
             case Command.VolumeDown: ChangeVolume(-5); break;
             case Command.Back3: Jump(-3); break;
             case Command.Forward3: Jump(3); break;
+            case Command.Back5: Jump(-5); break;
+            case Command.Forward5: Jump(5); break;
             case Command.Back10: Jump(-10); break;
             case Command.Forward10: Jump(10); break;
             case Command.Forward30: Jump(30); break;
@@ -419,7 +433,7 @@ public sealed partial class MainWindow : Window
         return Path.Combine(folder, $"recording-{DateTime.Now:yyyyMMdd-HHmmss}{extension}");
     }
 
-    private void Jump(int seconds) { App.Player.SeekBy(seconds * 1000L); ShowOsd($"{(seconds > 0 ? "+" : "−")}{(Math.Abs(seconds) >= 60 ? $"{Math.Abs(seconds) / 60} min" : $"{Math.Abs(seconds)} s")}"); }
+    private void Jump(int seconds) { App.Player.SeekBy(seconds * 1000L); ShowChrome(true); ShowOsd($"{(seconds > 0 ? "+" : "−")}{(Math.Abs(seconds) >= 60 ? $"{Math.Abs(seconds) / 60} min" : $"{Math.Abs(seconds)} s")}"); }
     private void Speed(float rate) { App.Player.SetRate(rate); ShowOsd($"Speed {App.Player.Player!.Rate:0.##}×"); }
 
     private void ChangeVolume(int by)

@@ -132,11 +132,15 @@ public sealed class PlayerService(DispatcherQueue ui, ResumeStore resume) : IDis
     public void Seek(long ms)
     {
         if (Player is not { IsSeekable: true } p) return;
-        p.Time = Math.Clamp(ms, 0, Math.Max(0, p.Length - 500));
-        TimeChanged?.Invoke(p.Time, p.Length);
+        _target = p.Time = Math.Clamp(ms, 0, Math.Max(0, p.Length - 500));
+        _targetUntil = Environment.TickCount64 + 700;
+        TimeChanged?.Invoke(_target, p.Length);
     }
 
-    public void SeekBy(long ms) { if (Player is { } p) Seek(p.Time + ms); }
+    // The engine takes a moment to arrive, and reports nothing while paused, so skips add up from where the last one was going.
+    private long _target = -1, _targetUntil;
+    private bool Arriving => _target >= 0 && Environment.TickCount64 < _targetUntil;
+    public void SeekBy(long ms) { if (Player is { } p) Seek((Arriving || (_target >= 0 && !IsPlaying) ? _target : p.Time) + ms); }
     public void SetRate(float rate) { Player?.SetRate(Math.Clamp(rate, 0.25f, 4f)); StateChanged?.Invoke(); }
 
     /// <summary>First press marks A, second marks B and starts looping, third clears.</summary>
@@ -194,6 +198,7 @@ public sealed class PlayerService(DispatcherQueue ui, ResumeStore resume) : IDis
 
     private void OnPlaying()
     {
+        _target = -1;
         if (_resumeAt > 0) { var at = _resumeAt; _resumeAt = 0; Seek(at); Resumed?.Invoke(at); }
         StateChanged?.Invoke();
         TracksChanged?.Invoke();
@@ -203,6 +208,7 @@ public sealed class PlayerService(DispatcherQueue ui, ResumeStore resume) : IDis
     {
         if (Player is null) return;
         _progressed |= time > 0;
+        if (Arriving) { if (Math.Abs(time - _target) > 1500) return; } else _target = -1;
         if (LoopEnd > 0 && time >= LoopEnd) { Seek(LoopStart); return; }
         if (Math.Abs(time - _lastSaved) > 15_000) { _lastSaved = time; SavePosition(); }
         TimeChanged?.Invoke(time, Player.Length);
